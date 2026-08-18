@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Registrations</title>
+    <style>
+        :root {
+            --primary: #4F46E5;
+            --primary-hover: #4338CA;
+            --bg-color: #0F172A;
+            --card-bg: #1E293B;
+            --text-color: #F8FAFC;
+            --text-muted: #94A3B8;
+            --border-color: #334155;
+            --error: #EF4444;
+            --success: #10B981;
+            --warning: #F59E0B;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            padding: 2rem;
+            box-sizing: border-box;
+        }
+
+        /* --- Login View --- */
+        #login-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 80vh;
+        }
+
+        .login-card {
+            background-color: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            border: 1px solid var(--border-color);
+        }
+
+        .login-card h2 {
+            margin-top: 0;
+            font-weight: 600;
+        }
+
+        .login-card p {
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: #0F172A;
+            color: white;
+            outline: none;
+            box-sizing: border-box;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button.primary-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.1s, box-shadow 0.2s;
+        }
+
+        button.primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        .message {
+            margin-top: 1rem;
+            font-size: 0.875rem;
+            min-height: 1.5em;
+        }
+
+        .message.error {
+            color: var(--error);
+        }
+
+        .message.success {
+            color: var(--success);
+        }
+
+        /* --- Dashboard View --- */
+        #dashboard-view {
+            display: none;
+            width: 100%;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logout-btn {
+            background: transparent;
+            color: var(--text-color);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        /* --- Table View --- */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        th,
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.02);
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background-color: rgba(255, 255, 255, 0.02);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-badge.entered {
+            background-color: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-badge.pending {
+            background-color: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        /* --- Action Icons --- */
+        .action-group {
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+        }
+
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+        }
+
+        .icon-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .icon-btn.resend:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .icon-btn.confirm:hover {
+            border-color: var(--success);
+            color: var(--success);
+        }
+
+        .icon-btn.delete:hover {
+            border-color: var(--error);
+            color: var(--error);
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        /* --- Modal --- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 50;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.6);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 2rem;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-content h3 {
+            margin-top: 0;
+            color: white;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .cancel-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- LOGIN SECTION -->
+        <div id="login-view">
+            <div class="login-card">
+                <h2>Admin Login</h2>
+                <p>Sign in to view event registrations</p>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="email" placeholder="admin@example.com" />
+                </div>
+                <button class="primary-btn" onclick="login()">Enter Dashboard</button>
+                <div id="login-msg" class="message"></div>
+            </div>
+        </div>
+
+        <!-- DASHBOARD SECTION -->
+        <div id="dashboard-view">
+            <div class="header">
+                <h2>Registration Dashboard</h2>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <div id="dash-msg" class="message"></div>
+                    <button class="primary-btn" style="width: auto; padding: 0.5rem 1rem;" onclick="openModal()">+ Add
+                        On-site User</button>
+                    <button class="logout-btn" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Status</th>
+                            <th>Check-in Time</th>
+                            <th>Reg Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registrations-tbody">
+                        <tr>
+                            <td colspan="6" class="loading">Loading...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ADD ONSITE USER MODAL -->
+    <div id="onsite-modal" class="modal">
+        <div class="modal-content">
+            <h3>Add Walk-in User (On-site)</h3>
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="onsite-name" placeholder="John Doe" />
+            </div>
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="onsite-email" placeholder="john@example.com" />
+            </div>
+            <div class="input-group">
+                <label>Phone Number</label>
+                <input type="text" id="onsite-phone" placeholder="123-456-7890" />
+            </div>
+            <div class="modal-actions">
+                <button class="cancel-btn" onclick="closeModal()">Cancel</button>
+                <button class="primary-btn" onclick="submitOnsiteUser()">Check-In Now</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const loginView = document.getElementById('login-view');
+        const dashboardView = document.getElementById('dashboard-view');
+        const registrationsTbody = document.getElementById('registrations-tbody');
+        const loginMsg = document.getElementById('login-msg');
+        const dashMsg = document.getElementById('dash-msg');
+
+        window.onload = () => {
+            const token = localStorage.getItem('adminToken');
+            if (token) showDashboard();
+        };
+
+        function getAuthHeaders() {
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${localStorage.getItem('adminToken')}`
+            };
+        }
+
+        async function login() {
+            const email = document.getElementById('email').value.trim();
+            if (!email) return showMsg('Please enter an email', 'error', loginMsg);
+
+            try {
+                const res = await fetch('/api/admin/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    localStorage.setItem('adminToken', data.token);
+                    showDashboard();
+                } else {
+                    showMsg(data.message, 'error', loginMsg);
+                }
+            } catch (err) {
+                showMsg('Connection error', 'error', loginMsg);
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('adminToken');
+            dashboardView.style.display = 'none';
+            loginView.style.display = 'flex';
+        }
+
+        async function showDashboard() {
+            loginView.style.display = 'none';
+            dashboardView.style.display = 'block';
+            fetchRegistrations();
+        }
+
+        async function fetchRegistrations() {
+            registrationsTbody.innerHTML = '<tr><td colspan="6" class="loading">Loading registrations...</td></tr>';
+
+            try {
+                const res = await fetch('/api/registrations', { headers: getAuthHeaders() });
+                const data = await res.json();
+
+                if (!data.success) return logout();
+
+                renderTable(data.data);
+            } catch (err) {
+                registrationsTbody.innerHTML = '<tr><td colspan="6" class="loading" style="color:var(--error)">Error fetching data.</td></tr>';
+            }
+        }
+
+        function renderTable(registrations) {
+            if (registrations.length === 0) {
+                registrationsTbody.innerHTML = '<tr><td colspan="6" class="loading">No registrations found.</td></tr>';
+                return;
+            }
+
+            let html = '';
+
+            registrations.forEach(reg => {
+                const date = new Date(reg.createdAt).toLocaleDateString();
+                const fd = reg.formData || {};
+
+                // Dynamically extract values (case-insensitive checks)
+                const name = fd.name || fd.Name || fd.fullName || fd.FullName || 'N/A';
+                const email = fd.email || fd.Email || fd.emailAddress || 'N/A';
+                const phone = fd.phone || fd.Phone || fd.phoneNumber || fd.contact || 'N/A';
+
+                const badge = reg.registrationType === 'onsite'
+                    ? '<span style="background: rgba(79, 70, 229, 0.2); color: var(--primary); padding: 0.15rem 0.5rem; border-radius: 4px; font-size: 0.7rem; margin-left: 0.5rem;">🏢 ONSITE</span>'
+                    : '';
+
+                const nameDisplay = `<strong>${name}</strong> ${badge}`;
+
+                const statusBadge = reg.hasEntered
+                    ? '<span class="status-badge entered">Entered ✅</span>'
+                    : '<span class="status-badge pending">Pending ⏳</span>';
+
+                const scanTime = reg.scannedAt
+                    ? new Date(reg.scannedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+                    : '-';
+
+                const confirmBtn = !reg.hasEntered
+                    ? `<button class="icon-btn confirm" title="Mark as Entered" onclick="markEntered('${reg._id}')">✅</button>`
+                    : '';
+
+                html += `
+                    <tr>
+                        <td>${nameDisplay}</td>
+                        <td>${email}</td>
+                        <td>${statusBadge}</td>
+                        <td style="color:var(--success); font-weight:600;">${scanTime}</td>
+                        <td style="color:var(--text-muted); font-size:0.85rem">${date}</td>
+                        <td>
+                            <div class="action-group">
+                                <button class="icon-btn resend" title="Resend Email" onclick="resendEmail('${reg._id}')">📨</button>
+                                ${confirmBtn}
+                                <button class="icon-btn delete" title="Delete" onclick="deleteReg('${reg._id}')">🗑️</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            registrationsTbody.innerHTML = html;
+        }
+
+        // --- ACTIONS ---
+
+        async function markEntered(id) {
+            if (!confirm('Mark this user as entered?')) return;
+            try {
+                const res = await fetch(`/api/registrations/${id}/enter`, { method: 'PUT', headers: getAuthHeaders() });
+                const data = await res.json();
+                if (data.success) {
+                    showMsg('User marked as entered!', 'success', dashMsg);
+                    fetchRegistrations(); // refresh
+                } else showMsg(data.message, 'error', dashMsg);
+            } catch (e) { showMsg('Error updating', 'error', dashMsg); }
+        }
+
+        async function resendEmail(id) {
+            if (!confirm('Resend the confirmation email to this user?')) return;
+            try {
+                const res = await fetch(`/api/registrations/${id}/resend`, { method: 'POST', headers: getAuthHeaders() });
+                const data = await res.json();
+                if (data.success) {
+                    showMsg('Email sent successfully!', 'success', dashMsg);
+                } else showMsg(data.message, 'error', dashMsg);
+            } catch (e) { showMsg('Error sending email', 'error', dashMsg); }
+        }
+
+        async function deleteReg(id) {
+            if (!confirm('Are you sure you want to completely delete this registration?')) return;
+            try {
+                const res = await fetch(`/api/registrations/${id}`, { method: 'DELETE', headers: getAuthHeaders() });
+                const data = await res.json();
+                if (data.success) {
+                    showMsg('Registration deleted!', 'success', dashMsg);
+                    fetchRegistrations();
+                } else showMsg(data.message, 'error', dashMsg);
+            } catch (e) { showMsg('Error deleting', 'error', dashMsg); }
+        }
+
+        function showMsg(txt, type, el) {
+            el.innerText = txt;
+            el.className = `message ${type}`;
+            setTimeout(() => { el.innerText = ''; }, 3000);
+        }
+
+        // --- MODAL LOGIC ---
+        function openModal() {
+            document.getElementById('onsite-modal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('onsite-modal').style.display = 'none';
+            document.getElementById('onsite-name').value = '';
+            document.getElementById('onsite-email').value = '';
+            document.getElementById('onsite-phone').value = '';
+        }
+
+        async function submitOnsiteUser() {
+            const name = document.getElementById('onsite-name').value.trim();
+            const email = document.getElementById('onsite-email').value.trim();
+            const phone = document.getElementById('onsite-phone').value.trim();
+
+            if (!name || !email) return alert("Name and Email are required!");
+
+            try {
+                const payload = {
+                    eventId: "ONSITE_WALK_IN",
+                    registrationType: "onsite",
+                    formData: { name, email, phone }
+                };
+
+                const res = await fetch('/api/registrations', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+
+                if (data.success) {
+                    closeModal();
+                    showMsg('Onsite user added & checked in!', 'success', dashMsg);
+                    fetchRegistrations(); // refresh
+                } else {
+                    alert(data.message);
+                }
+            } catch (e) { alert('Error adding onsite user'); }
+        }
+    </script>
+</body>
+
+</html>
