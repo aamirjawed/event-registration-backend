@@ -4,8 +4,21 @@ const QRCode = require('qrcode');
 const sendConfirmationEmail = async (userEmail, eventId, formData, registrationId, isResend = false) => {
     try {
         // 1. Generate QR Code containing a direct URL to scan and check-in
-        const domain = process.env.APP_URL || 'http://localhost:5000';
-        const qrData = `${domain}/api/registrations/${registrationId}/scan`;
+        const name = formData.name || formData.Name || '';
+        const email = formData.email || formData.Email || formData.emailAddress || userEmail;
+        const phone = formData.phone || formData.Phone || formData.mobile || '';
+        const company = formData.companyName || formData.organization || formData.company || '';
+        const designation = formData.designation || formData.Designation || '';
+        
+        const params = new URLSearchParams();
+        if (registrationId) params.append('id', String(registrationId));
+        if (name) params.append('n', name);
+        if (email) params.append('e', email);
+        if (phone) params.append('p', phone);
+        if (company) params.append('c', company);
+        if (designation) params.append('d', designation);
+
+        const qrData = `https://event-registration-frontend-three.vercel.app/attendee?${params.toString()}`;
 
         // Generate QR code as a base64 encoded data URI
         const qrCodeDataUri = await QRCode.toDataURL(qrData);
