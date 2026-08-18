@@ -21,8 +21,45 @@ const globalLimiter = rateLimit({
 app.use('/api/', globalLimiter);
 // ==========================================
 
-// Middleware
-app.use(cors());
+// ==========================================
+// CORS CONFIGURATION (Production & Development)
+// ==========================================
+const allowedOrigins = [
+    'https://event-registration-frontend-three.vercel.app',
+    'http://localhost:5173',
+    'http://localhost:3000',
+    'http://localhost:5000',
+];
+
+if (process.env.FRONTEND_URL) {
+    allowedOrigins.push(process.env.FRONTEND_URL.replace(/\/$/, ''));
+}
+if (process.env.CLIENT_URL) {
+    allowedOrigins.push(process.env.CLIENT_URL.replace(/\/$/, ''));
+}
+
+app.use(
+    cors({
+        origin: function (origin, callback) {
+            // Allow mobile apps, Sunmi scanner, Postman, and server requests (origin is undefined)
+            if (!origin) return callback(null, true);
+
+            // Allow exact matches or any vercel preview deployment
+            const isAllowed =
+                allowedOrigins.includes(origin) ||
+                origin.endsWith('.vercel.app');
+
+            if (isAllowed) {
+                callback(null, true);
+            } else {
+                callback(new Error(`CORS blocked for origin: ${origin}`));
+            }
+        },
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+    })
+);
 
 // ==========================================
 // SCALABILITY: JSON PAYLOAD MEMORY SHIELD
